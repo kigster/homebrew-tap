@@ -34,10 +34,10 @@ sha256 = JSON.parse(response.body).fetch("sha")
 abort "no checksum in the response for #{name} #{version}" if sha256.to_s.empty?
 
 source = File.read(formula)
-updated = source
-  .sub(%r{url "https://rubygems\.org/downloads/#{Regexp.escape(name)}-[^"]+\.gem"},
-    %(url "https://rubygems.org/downloads/#{name}-#{version}.gem"))
-  .sub(/^  sha256 "[0-9a-f]{64}"$/, %(  sha256 "#{sha256}"))
+gem_url_pattern = %r{url "https://rubygems\.org/downloads/#{Regexp.escape(name)}-[^"]+\.gem"}
+gem_url = %Q(url "https://rubygems.org/downloads/#{name}-#{version}.gem")
+updated = source.sub(gem_url_pattern, gem_url)
+                .sub(/^  sha256 "[0-9a-f]{64}"$/, %Q(  sha256 "#{sha256}"))
 
 abort "nothing changed; is #{name} #{version} already what the formula says?" if updated == source
 
