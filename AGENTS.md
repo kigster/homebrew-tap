@@ -36,9 +36,9 @@ Nothing reaches `main` without passing Homebrew's own checks.
 
 - **`.github/workflows/tests.yml`** runs `brew test-bot` on every pull request and push to `main`:
   - tap syntax (`brew style`, which also runs actionlint on the workflows, `readall` and `audit`), once, on Linux;
-  - on a pull request, an install and `brew test` of each changed formula, on `macos-15` and `ubuntu-latest`.
+  - on a pull request, an install and `brew test` of each changed formula, on `macos-15`, `macos-26` and `ubuntu-latest`.
   - No bottles are uploaded or published.
-- **The updaters** run `generate` → `check` → `push`. `check` runs `brew style`, `brew audit --strict --online`, `brew install` and `brew test` on the generated formula (sopsy on macOS and Linux, svg2og on macOS); `push` runs only after it passes.
+- **The updaters** run `generate` → `check` → `push`. `check` runs `brew style`, `brew audit --strict --online`, `brew install` and `brew test` on the generated formula (sopsy on `macos-15`, `macos-26` and Linux; svg2og on both macOS runners); `push` runs only after it passes.
   - The check lives in the updater because a push made with `GITHUB_TOKEN` does not trigger `tests.yml`.
   - `dry_run: true` (manual runs only, default `false`) generates and checks without pushing.
 

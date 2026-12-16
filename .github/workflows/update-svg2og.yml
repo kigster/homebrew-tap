@@ -103,7 +103,11 @@ jobs:
   check:
     needs: generate
     # svg2og is macOS-only (depends_on :macos).
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
     defaults:
       run:
         shell: bash -xeuo pipefail {0}
