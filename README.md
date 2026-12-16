@@ -60,9 +60,9 @@ release that changes a dependency means regenerating that list as well.
 
 ## How formulae stay up to date
 
-**The binaries.** Releases of sopsy and svg2og publish prebuilt assets for
-macOS and Linux, and a GitHub Actions workflow refreshes the version and the
-per-platform `sha256` when one lands.
+**The binaries.** Releases of sopsy (macOS and Linux) and svg2og (macOS)
+publish prebuilt assets, and a GitHub Actions workflow refreshes the version
+and the per-platform `sha256` when one lands.
 
 **The gems.** A gem has no release assets to watch, so `bin/update-formula`
 does the same job in one command, reading the checksum from the RubyGems API
