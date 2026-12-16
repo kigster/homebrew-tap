@@ -78,8 +78,13 @@ jobs:
             depends_on "ykman"
 
             on_macos do
-              depends_on "age-plugin-se"
               depends_on "age-plugin-yubikey"
+
+              # age-plugin-se needs macOS 26 (Tahoe); older macOS goes without
+              # Secure Enclave keys.
+              on_tahoe :or_newer do
+                depends_on "age-plugin-se"
+              end
 
               on_arm do
                 url "${base}/sopsy-aarch64-apple-darwin.tar.gz"
