@@ -106,6 +106,7 @@ jobs:
           if git diff --quiet --cached; then
             echo "Formula already up to date."
           else
-            git commit -m "sopsy ${TAG#v}"
+            git commit -m "sopsy ${TAG#v}" \
+              -m "Release notes: https://github.com/kigster/sopsy/releases/tag/${TAG}"
             git push
           fi
