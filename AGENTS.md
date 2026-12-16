@@ -30,6 +30,18 @@ git commit -m "agent-lock 3.1.0" \
 - The workflows build this message from the release tag; keep them doing so.
 - Check that the release page exists before committing a manual update. If the project has a tag but no GitHub Release, create the release in that project first (`gh release create v<version> --generate-notes -R kigster/<project>`), with the owner's confirmation.
 
+## Checks
+
+Nothing reaches `main` without passing Homebrew's own checks.
+
+- **`.github/workflows/tests.yml`** runs `brew test-bot` on every pull request and push to `main`:
+  - tap syntax (`brew style`, which also runs actionlint on the workflows, `readall` and `audit`), once, on Linux;
+  - on a pull request, an install and `brew test` of each changed formula, on `macos-15` and `ubuntu-latest`.
+  - No bottles are uploaded or published.
+- **The updaters** run `generate` → `check` → `push`. `check` runs `brew style`, `brew audit --strict --online`, `brew install` and `brew test` on the generated formula (sopsy on macOS and Linux, svg2og on macOS); `push` runs only after it passes.
+  - The check lives in the updater because a push made with `GITHUB_TOKEN` does not trigger `tests.yml`.
+  - `dry_run: true` (manual runs only, default `false`) generates and checks without pushing.
+
 ## Releases are owner-gated
 
 The tap is public: a change to `main` reaches every `brew upgrade`.

@@ -62,7 +62,9 @@ release that changes a dependency means regenerating that list as well.
 
 **The binaries.** Releases of sopsy (macOS and Linux) and svg2og (macOS)
 publish prebuilt assets, and a GitHub Actions workflow refreshes the version
-and the per-platform `sha256` when one lands.
+and the per-platform `sha256` when one lands. The workflow pushes the new
+formula to `main` only after `brew style`, `brew audit --strict --online`,
+`brew install` and `brew test` pass on it, on every platform it supports.
 
 **The gems.** A gem has no release assets to watch, so `bin/update-formula`
 does the same job in one command, reading the checksum from the RubyGems API
@@ -80,6 +82,10 @@ workflows above do it for the binaries. See `AGENTS.md`.
 
 There is no `version` line in a gem formula. Homebrew reads it out of the URL,
 and stating it twice is something `brew audit` objects to.
+
+**Every change.** Pull requests and pushes to `main` run `brew test-bot`:
+`brew style`, `readall` and `audit` over the whole tap, and on a pull request
+an install and `brew test` of each changed formula on macOS and Linux.
 
 ## License
 
