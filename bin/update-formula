@@ -7,8 +7,9 @@
 #
 # Reads the released gem's checksum from the RubyGems API rather than
 # downloading and hashing it, so this is one call and cannot disagree with what
-# `gem install` would verify. Rewrites the formula's `url`, `sha256` and
-# `version` in place and leaves everything else alone.
+# `gem install` would verify. Rewrites the formula's `url` and `sha256` in
+# place and leaves everything else alone. There is no `version` line to
+# rewrite: Homebrew reads the version from the gem's URL.
 #
 # The two Rust formulae here are refreshed by GitHub Actions when a release
 # publishes its binaries. A gem has no such assets, so this is the equivalent:
