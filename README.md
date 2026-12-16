@@ -71,8 +71,12 @@ rather than downloading and hashing the file:
 ```bash
 gem push pkg/agent-lock-0.2.0.gem      # in the gem's repository
 bin/update-formula agent-lock 0.2.0    # here
-git commit -am "agent-lock 0.2.0"
+git commit -am "agent-lock 0.2.0" \
+  -m "Release notes: https://github.com/kigster/agent-lock/releases/tag/v0.2.0"
 ```
+
+Every formula update commit links the release notes this way; the two
+workflows above do it for the binaries. See `AGENTS.md`.
 
 There is no `version` line in a gem formula. Homebrew reads it out of the URL,
 and stating it twice is something `brew audit` objects to.
