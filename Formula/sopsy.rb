@@ -5,7 +5,6 @@
 class Sopsy < Formula
   desc "Missing developer experience for SOPS"
   homepage "https://github.com/kigster/sopsy"
-  version "2.1.1"
   license "MIT"
 
   depends_on "age"
