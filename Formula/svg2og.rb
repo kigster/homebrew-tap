@@ -6,7 +6,7 @@ class Svg2og < Formula
   desc "Convert Mermaid SVG exports for clean import into OmniGraffle"
   homepage "https://github.com/kigster/svg2og"
   url "https://github.com/kigster/svg2og/releases/download/v0.1.0/svg2og-aarch64-apple-darwin.tar.gz"
-  sha256 "273ac3ba42bf1b5d887980a50ff059a1a28997f2c1b63c753db70fed2c71c232"
+  sha256 "5eedd7c7a822624a9d45c05827b315495833c1b71730cfef2b206e105208f7fd"
   license "MIT"
 
   depends_on :macos
@@ -14,7 +14,7 @@ class Svg2og < Formula
   on_macos do
     on_intel do
       url "https://github.com/kigster/svg2og/releases/download/v0.1.0/svg2og-x86_64-apple-darwin.tar.gz"
-      sha256 "eb1d36ec1af6fbde9b9fb51b30f73418d1b46a36cdbbede28aa6c3475dfe1b99"
+      sha256 "da34057094cba7808f02172296363917e94eb387560662a8f109dd0f680dc06f"
     end
   end
 
