@@ -5,7 +5,6 @@
 class Sopsy < Formula
   desc "Missing developer experience for SOPS"
   homepage "https://github.com/kigster/sopsy"
-  version "2.1.1"
   license "MIT"
 
   depends_on "age"
@@ -13,8 +12,13 @@ class Sopsy < Formula
   depends_on "ykman"
 
   on_macos do
-    depends_on "age-plugin-se"
     depends_on "age-plugin-yubikey"
+
+    # age-plugin-se needs macOS 26 (Tahoe); older macOS goes without
+    # Secure Enclave keys.
+    on_tahoe :or_newer do
+      depends_on "age-plugin-se"
+    end
 
     on_arm do
       url "https://github.com/kigster/sopsy/releases/download/v2.1.1/sopsy-aarch64-apple-darwin.tar.gz"

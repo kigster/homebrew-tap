@@ -1,0 +1,111 @@
+name: brew test-bot
+
+# Homebrew's own checks, as `brew tap-new` generates them, minus bottles and
+# publishing. Every pull request and every push to main runs `brew style`
+# (which also lints these workflows with actionlint), `readall` and `audit`;
+# a pull request also installs and tests each formula it changes.
+#
+# Automatic formula updates push with GITHUB_TOKEN, which does not trigger
+# this workflow, so the updaters run the same checks inline before pushing.
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    # labeled/unlabeled rerun the checks when CI-checksum-change-confirmed
+    # is added or removed.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash -xeuo pipefail {0}
+
+jobs:
+  tap-syntax:
+    # Once, on Linux: on Intel macOS it would need shellcheck installed.
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/homebrew/brew:main # zizmor: ignore[unpinned-images]
+      options: --privileged
+    permissions:
+      contents: read
+    steps:
+      - name: Set up Homebrew
+        id: set-up-homebrew
+        uses: Homebrew/actions/setup-homebrew@9938643fc0d849caeb9950072e7d54294e160eb2 # 2026.12.14.1
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Cache Homebrew Bundler RubyGems
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.set-up-homebrew.outputs.gems-path }}
+          key: ${{ runner.os }}-rubygems-${{ steps.set-up-homebrew.outputs.gems-hash }}
+          restore-keys: ${{ runner.os }}-rubygems-
+
+      - run: brew test-bot --only-cleanup-before
+
+      - run: brew test-bot --only-setup
+
+      - run: brew test-bot --only-tap-syntax
+
+  formulae:
+    if: github.event_name == 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+        include:
+          - os: ubuntu-latest
+            container:
+              image: ghcr.io/homebrew/brew:main
+              options: --privileged
+    runs-on: ${{ matrix.os }}
+    container: ${{ fromJSON(toJSON(matrix.container)) }} # zizmor: ignore[unpinned-images]
+    permissions:
+      contents: read
+    steps:
+      - name: Set up Homebrew
+        id: set-up-homebrew
+        uses: Homebrew/actions/setup-homebrew@9938643fc0d849caeb9950072e7d54294e160eb2 # 2026.12.14.1
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Cache Homebrew Bundler RubyGems
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.set-up-homebrew.outputs.gems-path }}
+          key: ${{ matrix.os }}-rubygems-${{ steps.set-up-homebrew.outputs.gems-hash }}
+          restore-keys: ${{ matrix.os }}-rubygems-
+
+      - run: brew test-bot --only-cleanup-before
+
+      - run: brew test-bot --only-setup
+
+      - run: brew test-bot --only-packages-detect
+        id: packages-detect
+
+      # Installs and tests each changed formula. test-bot also builds bottles
+      # on the runner; nothing uploads or publishes them.
+      #
+      # As in homebrew-core, the label CI-checksum-change-confirmed lets a
+      # maintainer confirm a checksum-only change, which brew audit otherwise
+      # refuses. Only that one audit is skipped, and only on that PR.
+      - run: |
+          checksum_args=()
+          if [[ "$CHECKSUM_CHANGE_CONFIRMED" == "true" ]]; then
+            checksum_args+=(--skip-checksum-only-audit)
+          fi
+          brew test-bot --only-formulae \
+            --testing-formulae="$TESTING_FORMULAE" \
+            --added-formulae="$ADDED_FORMULAE" \
+            --deleted-formulae="$DELETED_FORMULAE" \
+            ${checksum_args[@]+"${checksum_args[@]}"}
+        if: steps.packages-detect.outputs.testing_formulae || steps.packages-detect.outputs.deleted_formulae
+        env:
+          TESTING_FORMULAE: ${{ steps.packages-detect.outputs.testing_formulae }}
+          ADDED_FORMULAE: ${{ steps.packages-detect.outputs.added_formulae }}
+          DELETED_FORMULAE: ${{ steps.packages-detect.outputs.deleted_formulae }}
+          CHECKSUM_CHANGE_CONFIRMED: ${{ contains(github.event.pull_request.labels.*.name, 'CI-checksum-change-confirmed') }}

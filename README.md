@@ -34,6 +34,9 @@ Enclave plugin `age-plugin-se` and the YubiKey plugin `age-plugin-yubikey`.
 Homebrew resolves those automatically, so there is no need to run `sopsy deps`
 afterward.
 
+On macOS older than 26 (Tahoe), `age-plugin-se` is not installed and Secure
+Enclave keys are unavailable; YubiKey, Keychain and portable keys work.
+
 ### agent-lock
 
 Installs the gem and both of its executables, `agent-lock` and the short
@@ -62,7 +65,9 @@ release that changes a dependency means regenerating that list as well.
 
 **The binaries.** Releases of sopsy (macOS and Linux) and svg2og (macOS)
 publish prebuilt assets, and a GitHub Actions workflow refreshes the version
-and the per-platform `sha256` when one lands.
+and the per-platform `sha256` when one lands. The workflow pushes the new
+formula to `main` only after `brew style`, `brew audit --strict --online`,
+`brew install` and `brew test` pass on it, on every platform it supports.
 
 **The gems.** A gem has no release assets to watch, so `bin/update-formula`
 does the same job in one command, reading the checksum from the RubyGems API
@@ -80,6 +85,10 @@ workflows above do it for the binaries. See `AGENTS.md`.
 
 There is no `version` line in a gem formula. Homebrew reads it out of the URL,
 and stating it twice is something `brew audit` objects to.
+
+**Every change.** Pull requests and pushes to `main` run `brew test-bot`:
+`brew style`, `readall` and `audit` over the whole tap, and on a pull request
+an install and `brew test` of each changed formula on macOS and Linux.
 
 ## License
 
