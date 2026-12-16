@@ -5,7 +5,7 @@
 class Sopsy < Formula
   desc "Missing developer experience for SOPS"
   homepage "https://github.com/kigster/sopsy"
-  version "2.0.0"
+  version "2.1.1"
   license "MIT"
 
   depends_on "age"
@@ -17,23 +17,23 @@ class Sopsy < Formula
     depends_on "age-plugin-yubikey"
 
     on_arm do
-      url "https://github.com/kigster/sopsy/releases/download/v2.0.0/sopsy-aarch64-apple-darwin.tar.gz"
-      sha256 "2890ce24146cabf57bbc310194b605424415d8cf2b641b857af457e85d7d76de"
+      url "https://github.com/kigster/sopsy/releases/download/v2.1.1/sopsy-aarch64-apple-darwin.tar.gz"
+      sha256 "5c82029ee01a6b5cae774ae210139b625102d11578119ea5b7f47222b47ca4cf"
     end
     on_intel do
-      url "https://github.com/kigster/sopsy/releases/download/v2.0.0/sopsy-x86_64-apple-darwin.tar.gz"
-      sha256 "39d708006093f0567ea553888c47d847ab9bf4b4524046499d2d4ce4c41407c4"
+      url "https://github.com/kigster/sopsy/releases/download/v2.1.1/sopsy-x86_64-apple-darwin.tar.gz"
+      sha256 "37a2656228ee49849d8edd20cfc57b1822c6b43a17cae399c92a9735e1e9be7a"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/kigster/sopsy/releases/download/v2.0.0/sopsy-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "d365c83e71a5fb93690e8e14dc9f217c887e02c816a8b8137ae96852ea030d93"
+      url "https://github.com/kigster/sopsy/releases/download/v2.1.1/sopsy-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "fe22941de21afb3ec3f28f771e4049620d730d054dc52cc83af23753b5a2845f"
     end
     on_intel do
-      url "https://github.com/kigster/sopsy/releases/download/v2.0.0/sopsy-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "4239dc12c967ed0bbb9c217a6bb67d0f6d67560bb5831cfccfeda830df9e0248"
+      url "https://github.com/kigster/sopsy/releases/download/v2.1.1/sopsy-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "dde73023129f81c332549b6371529709348fcc7bf6e7d432b498df174a7d721b"
     end
   end
 
