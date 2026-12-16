@@ -12,6 +12,9 @@ on:
     branches:
       - main
   pull_request:
+    # labeled/unlabeled rerun the checks when CI-checksum-change-confirmed
+    # is added or removed.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
 
 permissions: {}
 
@@ -86,13 +89,23 @@ jobs:
 
       # Installs and tests each changed formula. test-bot also builds bottles
       # on the runner; nothing uploads or publishes them.
+      #
+      # As in homebrew-core, the label CI-checksum-change-confirmed lets a
+      # maintainer confirm a checksum-only change, which brew audit otherwise
+      # refuses. Only that one audit is skipped, and only on that PR.
       - run: |
+          checksum_args=()
+          if [[ "$CHECKSUM_CHANGE_CONFIRMED" == "true" ]]; then
+            checksum_args+=(--skip-checksum-only-audit)
+          fi
           brew test-bot --only-formulae \
             --testing-formulae="$TESTING_FORMULAE" \
             --added-formulae="$ADDED_FORMULAE" \
-            --deleted-formulae="$DELETED_FORMULAE"
+            --deleted-formulae="$DELETED_FORMULAE" \
+            ${checksum_args[@]+"${checksum_args[@]}"}
         if: steps.packages-detect.outputs.testing_formulae || steps.packages-detect.outputs.deleted_formulae
         env:
           TESTING_FORMULAE: ${{ steps.packages-detect.outputs.testing_formulae }}
           ADDED_FORMULAE: ${{ steps.packages-detect.outputs.added_formulae }}
           DELETED_FORMULAE: ${{ steps.packages-detect.outputs.deleted_formulae }}
+          CHECKSUM_CHANGE_CONFIRMED: ${{ contains(github.event.pull_request.labels.*.name, 'CI-checksum-change-confirmed') }}

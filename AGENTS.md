@@ -38,6 +38,7 @@ Nothing reaches `main` without passing Homebrew's own checks.
   - tap syntax (`brew style`, which also runs actionlint on the workflows, `readall` and `audit`), once, on Linux;
   - on a pull request, an install and `brew test` of each changed formula, on `macos-15`, `macos-26` and `ubuntu-latest`.
   - No bottles are uploaded or published.
+  - `brew audit` refuses a `sha256` that changes while the URL and version stay the same. The PR label `CI-checksum-change-confirmed` makes `tests.yml` pass `--skip-checksum-only-audit` for that PR only. Only a maintainer adds it, after confirming why the file changed (e.g. a release run rebuilt the assets).
 - **The updaters** run `generate` → `check` → `push`. `check` runs `brew style`, `brew audit --strict --online`, `brew install` and `brew test` on the generated formula (sopsy on `macos-15`, `macos-26` and Linux; svg2og on both macOS runners); `push` runs only after it passes.
   - The check lives in the updater because a push made with `GITHUB_TOKEN` does not trigger `tests.yml`.
   - `dry_run: true` (manual runs only, default `false`) generates and checks without pushing.
