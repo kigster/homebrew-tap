@@ -30,7 +30,9 @@ jobs:
           # TAG can come from a repository_dispatch client_payload
           # (attacker-influenced) and is interpolated into URLs and the
           # generated formula, so validate hard.
-          if ! printf '%s' "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z]+)*$'; then
+          tag_pattern='^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z]+)*$'
+          # [[ =~ ]] matches the whole string, so a multi-line TAG is refused.
+          if [[ ! "$TAG" =~ $tag_pattern ]]; then
             echo "Refusing to run for suspicious tag: $TAG" >&2
             exit 1
           fi
@@ -83,7 +85,8 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add Formula/svg2og.rb
           git diff --cached --quiet && { echo "No changes."; exit 0; }
-          git commit -m "Update svg2og formula for ${TAG}"
+          git commit -m "svg2og ${TAG#v}" \
+            -m "Release notes: https://github.com/kigster/svg2og/releases/tag/${TAG}"
           git push
         env:
           TAG: ${{ github.event.inputs.tag || github.event.client_payload.tag }}
