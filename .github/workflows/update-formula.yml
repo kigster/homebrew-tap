@@ -30,7 +30,9 @@ jobs:
           # Reject anything that is not a strict version tag. TAG can come from a
           # repository_dispatch client_payload (attacker-influenced), and it is
           # interpolated into URLs and the generated formula, so validate hard.
-          if ! printf '%s' "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z]+)*$'; then
+          tag_pattern='^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z]+)*$'
+          # [[ =~ ]] matches the whole string, so a multi-line TAG is refused.
+          if [[ ! "$TAG" =~ $tag_pattern ]]; then
             echo "Refusing to run for suspicious tag: $TAG" >&2
             exit 1
           fi
