@@ -13,13 +13,13 @@ class Sopsy < Formula
   depends_on "ykman"
 
   on_macos do
-    on_arm do
-      # age-plugin-se needs macOS 26 (Tahoe) and has no Intel build; other
-      # Macs go without Secure Enclave keys.
-      on_tahoe :or_newer do
-        depends_on "age-plugin-se"
-      end
+    # age-plugin-se needs macOS 26 (Tahoe); older macOS goes without
+    # Secure Enclave keys.
+    on_tahoe :or_newer do
+      depends_on "age-plugin-se"
+    end
 
+    on_arm do
       url "https://github.com/kigster/sopsy/releases/download/v2.3.0/sopsy-aarch64-apple-darwin.tar.gz"
       sha256 "84e8041e9e511fc92faafa47a4a6476cbdd759c0116ba418fa53ea26281eef6a"
     end
@@ -30,6 +30,10 @@ class Sopsy < Formula
   end
 
   on_linux do
+    # No Secure Enclave here, but sops needs the plugin to encrypt to a
+    # teammate's Secure Enclave key.
+    depends_on "age-plugin-se"
+
     on_arm do
       url "https://github.com/kigster/sopsy/releases/download/v2.3.0/sopsy-aarch64-unknown-linux-gnu.tar.gz"
       sha256 "c5fc6098e126e038a56f14fe2ee340e5edd11a80bb8cebdec525ba7402c1d4d6"
