@@ -4,7 +4,7 @@
 # bin/update-formula moves the url and sha256; the resources are kept by hand.
 class DotAgent < Formula
   desc "Build your coding agents, skills and plugins from your private profile repo"
-  homepage "https://github.com/kigster/dot-agent"
+  homepage "https://dota.gent"
   url "https://rubygems.org/downloads/dot-agent-1.1.0.gem"
   sha256 "6fbb470fc1d2b63845df8bd1eb6a516c41005ebccca08fda96557f5621f9c548"
   license "MIT"
