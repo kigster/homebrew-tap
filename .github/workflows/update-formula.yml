@@ -53,6 +53,12 @@ jobs:
             echo "Refusing to run for suspicious tag: $TAG" >&2
             exit 1
           fi
+          # On Linux the formula installs age-plugin-se, which sopsy 2.3.0 and
+          # older take for a Secure Enclave (kigster/sopsy#119).
+          if [[ "$TAG" =~ ^v([01]\.|2\.[0-3]\.) ]]; then
+            echo "Refusing $TAG: this template needs a sopsy newer than 2.3.0" >&2
+            exit 1
+          fi
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           base="https://github.com/kigster/sopsy/releases/download/${TAG}"
 
@@ -96,8 +102,10 @@ jobs:
             end
 
             on_linux do
-              # Not age-plugin-se: sopsy 2.3.0 takes the plugin on PATH for a Secure
-              # Enclave, and would pick that store by default.
+              # No Secure Enclave here, but sops needs the plugin to encrypt to a
+              # teammate's Secure Enclave key.
+              depends_on "age-plugin-se"
+
               on_arm do
                 url "${base}/sopsy-aarch64-unknown-linux-gnu.tar.gz"
                 sha256 "${LINUX_ARM}"
