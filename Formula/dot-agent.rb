@@ -9,9 +9,20 @@ class DotAgent < Formula
   sha256 "c67952e380ea4526f4fa414aa84a47232830657c91819a6a94dd093a2f07cc64"
   license "MIT"
 
+  depends_on "gh"
+  depends_on "git"
   # Ruby 4: the gem needs 4.0 or newer, which `gem install` enforces, and
   # `ruby` is 4.x. Not the alias `ruby@4`, which `brew linkage --test` rejects.
   depends_on "ruby"
+
+  # Used by the skills the gem ships, not by dota itself. pr-review-cycle needs
+  # bash 4.4 or newer, and macOS has 3.2.
+  depends_on "bash" => :recommended
+  depends_on "jq" => :recommended
+  depends_on "just" => :recommended
+
+  uses_from_macos "curl"
+  uses_from_macos "less"
 
   # The runtime dependencies of dot-agent.gemspec, and theirs, pinned to the
   # versions in the Gemfile.lock of the release.

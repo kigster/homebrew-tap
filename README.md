@@ -73,6 +73,11 @@ Installs the gem and both of its executables, `dota` and `pr-review-labels`,
 against Homebrew's own Ruby (the gem needs 4.0 or newer), with bash and zsh
 completion for `dota`.
 
+It also installs `git` and `gh`, which `dota` runs, and `bash`, `jq` and `just`,
+which the skills it ships use. Leave any of those three out with, for example,
+`brew install dot-agent --without-just`. On Linux, opening the PDF or the
+diagram page needs `xdg-open`, from your distribution's `xdg-utils`.
+
 Every runtime dependency in `dot-agent.gemspec`, and theirs, is pinned as a
 resource, at the versions in that release's `Gemfile.lock`. `bin/update-formula`
 moves only the gem itself, so every release means checking that list against
