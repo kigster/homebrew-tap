@@ -9,9 +9,9 @@ class DotAgent < Formula
   sha256 "6fbb470fc1d2b63845df8bd1eb6a516c41005ebccca08fda96557f5621f9c548"
   license "MIT"
 
-  # The gem needs Ruby 4.0 or newer. `ruby@4` is Homebrew's name for the 4.x
-  # line, so this stays on Ruby 4 when `ruby` itself moves to 5.
-  depends_on "ruby@4"
+  # Ruby 4: the gem needs 4.0 or newer, which `gem install` enforces, and
+  # `ruby` is 4.x. Not the alias `ruby@4`, which `brew linkage --test` rejects.
+  depends_on "ruby"
 
   # The runtime dependencies of dot-agent.gemspec, and theirs, pinned to the
   # versions in the Gemfile.lock of the release.
@@ -324,7 +324,7 @@ class DotAgent < Formula
     # into this keg. The gem path is set inside the process instead.
     %w[dota pr-review-labels].each do |program|
       (bin/program).write <<~RUBY
-        #!#{HOMEBREW_PREFIX}/opt/ruby@4/bin/ruby
+        #!#{Formula["ruby"].opt_bin}/ruby
         # frozen_string_literal: true
 
         Gem.paths = { "GEM_HOME" => "#{libexec}", "GEM_PATH" => "#{libexec}" }

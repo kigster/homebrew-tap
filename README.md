@@ -71,8 +71,8 @@ release that changes a dependency means regenerating that list as well.
 ### dot-agent
 
 Installs the gem and both of its executables, `dota` and `pr-review-labels`,
-against Homebrew's Ruby 4 (`ruby@4`; the gem needs 4.0 or newer), with bash and
-zsh completion for `dota`.
+against Homebrew's own Ruby (the gem needs 4.0 or newer), with bash and zsh
+completion for `dota`.
 
 Every runtime dependency in `dot-agent.gemspec`, and theirs, is pinned as a
 resource, at the versions in that release's `Gemfile.lock`. As with llm-evals,
