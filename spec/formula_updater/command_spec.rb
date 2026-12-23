@@ -70,9 +70,12 @@ RSpec.describe FormulaUpdater::Command do
     end
   end
 
-  it "refuses what is not a version" do
-    expect(command.run(["widget", "2.0 0"])).to eq(1)
-    expect(err.string).to eq("update-formula: \"2.0 0\" is not a version\n")
+  ["2.0 0", "2.0.0 ", "", "v", "latest", "../2.0.0"].each do |version|
+    it "refuses #{version.inspect} as a version" do
+      expect(command.run(["widget", version])).to eq(1)
+      expect(err.string).to match(/\Aupdate-formula: ".*" is not a version\n\z/)
+      expect(fetcher.urls).to be_empty
+    end
   end
 
   it "prints a problem without a backtrace" do

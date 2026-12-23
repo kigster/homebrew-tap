@@ -5,6 +5,10 @@ require "optparse"
 module FormulaUpdater
   # The command line of `bin/update-formula`.
   class Command
+    # Stricter than `Gem::Version.correct?`, which takes spaces and nothing at
+    # all: the version ends up in URLs.
+    VERSION = /\A\d+(\.[0-9A-Za-z]+)*\z/
+
     # @param formulae [Pathname] the directory that holds the formulae
     # @param out [IO] for the report
     # @param err [IO] for problems
@@ -34,7 +38,7 @@ module FormulaUpdater
       return fail_with(parser) if version.nil? || extra.any?
 
       version = version.delete_prefix("v")
-      return fail_with("update-formula: #{version.inspect} is not a version") unless Gem::Version.correct?(version)
+      return fail_with("update-formula: #{version.inspect} is not a version") unless version.match?(VERSION)
 
       result = FormulaUpdater.update(name:, version:, formulae:, dry_run:, fetcher:)
       return fail_with("nothing changed; #{name} is already at #{version}") unless result.changed?

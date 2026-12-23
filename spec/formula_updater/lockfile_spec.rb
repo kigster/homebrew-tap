@@ -20,7 +20,9 @@ RSpec.describe FormulaUpdater::Lockfile do
           loop (1.2.0)
             app
           native (3.0.0)
+            source-only
           native (3.0.0-arm64-darwin)
+          source-only (0.1.0)
           other (9.0.0)
           pre (2.0.0.rc1)
 
@@ -32,7 +34,8 @@ RSpec.describe FormulaUpdater::Lockfile do
   end
 
   it "follows dependencies, circular ones included, and skips bundler" do
-    expect(lockfile.closure(["app"])).to eq("app" => "1.0.0", "loop" => "1.2.0", "native" => "3.0.0")
+    expect(lockfile.closure(["app"]))
+      .to eq("app" => "1.0.0", "loop" => "1.2.0", "native" => "3.0.0", "source-only" => "0.1.0")
   end
 
   it "reads pre-release versions" do
