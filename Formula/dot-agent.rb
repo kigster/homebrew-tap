@@ -9,8 +9,8 @@ class DotAgent < Formula
   sha256 "c67952e380ea4526f4fa414aa84a47232830657c91819a6a94dd093a2f07cc64"
   license "MIT"
 
+  # git is left out: Homebrew always has it, and `brew audit --new` rejects it.
   depends_on "gh"
-  depends_on "git"
   # Ruby 4: the gem needs 4.0 or newer, which `gem install` enforces, and
   # `ruby` is 4.x. Not the alias `ruby@4`, which `brew linkage --test` rejects.
   depends_on "ruby"
