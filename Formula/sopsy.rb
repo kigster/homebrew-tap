@@ -20,25 +20,27 @@ class Sopsy < Formula
     end
 
     on_arm do
-      url "https://github.com/kigster/sopsy/releases/download/v2.3.0/sopsy-aarch64-apple-darwin.tar.gz"
-      sha256 "84e8041e9e511fc92faafa47a4a6476cbdd759c0116ba418fa53ea26281eef6a"
+      url "https://github.com/kigster/sopsy/releases/download/v2.4.0/sopsy-aarch64-apple-darwin.tar.gz"
+      sha256 "3c16579d9ec239ea2d83b6f4b7f91ea1ac803ab59db9d147094f611ab09ae1f4"
     end
     on_intel do
-      url "https://github.com/kigster/sopsy/releases/download/v2.3.0/sopsy-x86_64-apple-darwin.tar.gz"
-      sha256 "e3276e351f7180677a478a3f4f81273967e1816b3f2e338c5d1f1c73e1dbcca9"
+      url "https://github.com/kigster/sopsy/releases/download/v2.4.0/sopsy-x86_64-apple-darwin.tar.gz"
+      sha256 "96d27328684387a399b840d1e6166ff7d1d7b407a1da52dae81f92ff75e963c4"
     end
   end
 
   on_linux do
-    # Not age-plugin-se: sopsy 2.3.0 takes the plugin on PATH for a Secure
-    # Enclave, and would pick that store by default.
+    # No Secure Enclave here, but sops needs the plugin to encrypt to a
+    # teammate's Secure Enclave key.
+    depends_on "age-plugin-se"
+
     on_arm do
-      url "https://github.com/kigster/sopsy/releases/download/v2.3.0/sopsy-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "c5fc6098e126e038a56f14fe2ee340e5edd11a80bb8cebdec525ba7402c1d4d6"
+      url "https://github.com/kigster/sopsy/releases/download/v2.4.0/sopsy-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "f748124a20ed3994609f57fdfb747dfc2f80ea6a37ef95097921f8e4824d10dd"
     end
     on_intel do
-      url "https://github.com/kigster/sopsy/releases/download/v2.3.0/sopsy-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "adf74d1c7f1df24ff7baa2b6c257f32fef5e68a7f0011ce3bdb94820cb943d0b"
+      url "https://github.com/kigster/sopsy/releases/download/v2.4.0/sopsy-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "5060a7f69281a28f745e30d2b99dc2996a84afd995109897d3c5e076762363ae"
     end
   end
 
