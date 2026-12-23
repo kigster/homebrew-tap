@@ -32,7 +32,8 @@ brew install kigster/tap/sopsy
 
 Installs a prebuilt binary, so no Rust toolchain is required, along with the
 tools sopsy orchestrates: `sops`, `age`, `ykman`, the YubiKey plugin
-`age-plugin-yubikey` and the Secure Enclave plugin `age-plugin-se`.
+`age-plugin-yubikey` and the Secure Enclave plugin `age-plugin-se` (on Linux,
+with sopsy newer than 2.3.0).
 Homebrew resolves those automatically, so there is no need to run `sopsy deps`
 afterward.
 `git` is needed too, and comes with Homebrew.
