@@ -29,13 +29,14 @@ brew install kigster/tap/sopsy
 ### sopsy
 
 Installs a prebuilt binary, so no Rust toolchain is required, along with the
-tools sopsy orchestrates: `sops`, `age`, `ykman`, and on macOS the Secure
-Enclave plugin `age-plugin-se` and the YubiKey plugin `age-plugin-yubikey`.
+tools sopsy orchestrates: `sops`, `age`, `git`, `ykman`, the YubiKey plugin
+`age-plugin-yubikey`, and on macOS the Secure Enclave plugin `age-plugin-se`.
 Homebrew resolves those automatically, so there is no need to run `sopsy deps`
 afterward.
 
-On macOS older than 26 (Tahoe), `age-plugin-se` is not installed and Secure
-Enclave keys are unavailable; YubiKey, Keychain and portable keys work.
+On Intel Macs, and on macOS older than 26 (Tahoe), `age-plugin-se` is not
+installed and Secure Enclave keys are unavailable; YubiKey, Keychain and
+portable keys work.
 
 ### agent-lock
 

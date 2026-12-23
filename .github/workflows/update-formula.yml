@@ -74,19 +74,19 @@ jobs:
             license "MIT"
 
             depends_on "age"
+            depends_on "age-plugin-yubikey"
+            depends_on "git"
             depends_on "sops"
             depends_on "ykman"
 
             on_macos do
-              depends_on "age-plugin-yubikey"
-
-              # age-plugin-se needs macOS 26 (Tahoe); older macOS goes without
-              # Secure Enclave keys.
-              on_tahoe :or_newer do
-                depends_on "age-plugin-se"
-              end
-
               on_arm do
+                # age-plugin-se needs macOS 26 (Tahoe) and has no Intel build; other
+                # Macs go without Secure Enclave keys.
+                on_tahoe :or_newer do
+                  depends_on "age-plugin-se"
+                end
+
                 url "${base}/sopsy-aarch64-apple-darwin.tar.gz"
                 sha256 "${MAC_ARM}"
               end
