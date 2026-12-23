@@ -9,7 +9,6 @@ class Sopsy < Formula
 
   depends_on "age"
   depends_on "age-plugin-yubikey"
-  depends_on "git"
   depends_on "sops"
   depends_on "ykman"
 
