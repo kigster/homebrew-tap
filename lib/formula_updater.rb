@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "formula_updater/command"
 require_relative "formula_updater/error"
 require_relative "formula_updater/fetcher"
 require_relative "formula_updater/formula_file"

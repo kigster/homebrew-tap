@@ -22,9 +22,14 @@ module FormulaUpdater
     # @param version [String]
     # @param fetcher [#get]
     # @return [Lockfile]
-    # @raise [Error] when the release's tag has no lockfile
+    # @raise [Error] when the release's tag has no lockfile, or a stale one
     def self.for_release(name, version, fetcher:)
-      new(fetcher.get("https://raw.githubusercontent.com/#{OWNER}/#{name}/v#{version}/Gemfile.lock"))
+      text = fetcher.get("https://raw.githubusercontent.com/#{OWNER}/#{name}/v#{version}/Gemfile.lock")
+      # The gem's own line, under `PATH`. A version bumped without `bundle
+      # install` leaves the old one, and dependencies the gem may reject.
+      return new(text) if text.match?(/^ {4}#{Regexp.escape(name)} \(#{Regexp.escape(version)}\)$/)
+
+      raise Error, "Gemfile.lock at v#{version} was not locked for #{name} #{version}"
     end
 
     # @param text [String] the contents of a `Gemfile.lock`

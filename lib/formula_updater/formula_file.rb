@@ -4,8 +4,8 @@ module FormulaUpdater
   # A formula's source. It changes the gem's `url` and `sha256` and the run of
   # `resource` blocks, and leaves every other line alone.
   class FormulaFile
-    # One `resource "name" do … end`, as this class writes it.
-    RESOURCE = /  resource "[^"]+" do\n    url "[^"]+"\n    sha256 "\h{64}"\n  end\n/
+    # One `resource "name" do … end` for a gem, as {Pin#to_resource} writes it.
+    RESOURCE = %r{  resource "[^"]+" do\n    url "https://rubygems\.org/downloads/[^"]+\.gem"\n    sha256 "\h{64}"\n  end\n}
 
     # Every resource block, with the blank lines between them.
     RESOURCES = /^#{RESOURCE}(?:\n#{RESOURCE})*/
@@ -42,11 +42,15 @@ module FormulaUpdater
     def with(release:, pins:)
       raise Error, "#{path}: no gem url and sha256 to update" unless source.match?(RELEASE)
 
-      # Anything else between two blocks, such as a comment, would be left in
-      # place while the blocks after it went stale.
-      runs = source.scan(RESOURCES)
-      in_one_run = runs.size == 1 && runs.first.scan(RESOURCE).size == source.scan(/^  resource "/).size
-      raise Error, "#{path}: expected one run of resource blocks" unless in_one_run
+      # A block this class cannot rebuild must stop the update, or it would go
+      # stale or disappear: one inside `on_linux`, one that is not a gem, or one
+      # set apart by a comment.
+      blocks = source.scan(/^\s*resource "/).size
+      if pins.empty?
+        raise Error, "#{path}: the gem needs no other gems now; remove the resource blocks" if blocks.positive?
+      elsif source.scan(RESOURCES).size != 1 || source[RESOURCES].scan(RESOURCE).size != blocks
+        raise Error, "#{path}: expected one run of resource blocks, all of them gems"
+      end
 
       updated = source.sub(RELEASE) { %Q(  url "#{release.url}"\n  sha256 "#{release.sha256}") }
       self.class.new(path:, source: updated.sub(RESOURCES) { pins.map(&:to_resource).join("\n") })

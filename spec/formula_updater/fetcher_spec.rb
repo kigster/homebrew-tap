@@ -18,4 +18,22 @@ RSpec.describe FormulaUpdater::Fetcher do
     expect { fetcher.get("https://example.com/a") }
       .to raise_error(FormulaUpdater::Error, "https://example.com/a answered 404")
   end
+
+  [EOFError, Errno::ECONNREFUSED, SocketError, Net::OpenTimeout, Net::ReadTimeout, OpenSSL::SSL::SSLError,
+   Net::ProtocolError, Net::HTTPBadResponse, Net::HTTPHeaderSyntaxError].each do |failure|
+    it "tries again after #{failure}, then reports it" do
+      expect(http).to receive(:get_response).exactly(3).times.and_raise(failure)
+      expect { fetcher.get("https://example.com/a") }.to raise_error(FormulaUpdater::Error, /#{failure}/)
+    end
+  end
+
+  it "survives a server that drops the connection" do
+    server = TCPServer.new("127.0.0.1", 0)
+    thread = Thread.new { loop { server.accept.close } }
+    fetcher = described_class.new(attempts: 2, pause: 0)
+    expect { fetcher.get("http://127.0.0.1:#{server.addr[1]}/") }.to raise_error(FormulaUpdater::Error, /failed: /)
+  ensure
+    thread.kill
+    server.close
+  end
 end

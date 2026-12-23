@@ -23,4 +23,24 @@ RSpec.describe FormulaUpdater::RubyGems do
 
     it { expect { ruby_gems.pin("widget", "1.0.0") }.to raise_error(FormulaUpdater::Error, /no checksum/) }
   end
+
+  it "says that a version it cannot find may be yanked" do
+    expect { ruby_gems.pin("widget", "9.0.0") }
+      .to raise_error(FormulaUpdater::Error, /widget 9\.0\.0: .*404 \(not released, or yanked\?\)/)
+  end
+
+  context "with an answer that is not JSON" do
+    let(:pages) { gem_page("widget", "1.0.0", sha(1)).transform_values { "<html>" } }
+
+    it { expect { ruby_gems.pin("widget", "1.0.0") }.to raise_error(FormulaUpdater::Error, /JSON for widget 1\.0\.0/) }
+  end
+
+  context "with an answer that lacks the dependencies" do
+    let(:pages) { gem_page("widget", "1.0.0", sha(1), "dependencies" => {}) }
+
+    it "names the gem" do
+      expect { ruby_gems.runtime_dependencies("widget", "1.0.0") }
+        .to raise_error(FormulaUpdater::Error, /dependencies of widget 1\.0\.0/)
+    end
+  end
 end

@@ -1,7 +1,7 @@
 # typed: false
 # frozen_string_literal: true
 
-# bin/update-formula writes the url, the sha256 and the resources; the rest is by hand.
+# bin/update-formula rewrites the url, the sha256 and the resources; the rest is by hand.
 class DotAgent < Formula
   desc "Build your coding agents, skills and plugins from your private profile repo"
   homepage "https://dota.gent"

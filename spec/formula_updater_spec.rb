@@ -31,6 +31,7 @@ RSpec.describe FormulaUpdater do
 
       CHECKSUMS
         alpha (1.1.0) sha256=#{sha(5)}
+        beta (3.0.0) sha256=#{sha(6)}
     LOCK
   end
   let(:pages) do
@@ -62,6 +63,27 @@ RSpec.describe FormulaUpdater do
   it "reports no change for a formula that is up to date" do
     path.write(after)
     expect(update).to have_attributes(changed?: false, changes: [])
+  end
+
+  it "reports a release whose dependencies stayed the same" do
+    path.write(after.sub("widget-2.0.0", "widget-1.0.0"))
+    expect(update).to have_attributes(changed?: true, changes: [])
+    expect(path.read).to eq(after)
+  end
+
+  context "when the lockfile was not updated for the release" do
+    let(:lockfile) { super().sub("widget (2.0.0)", "widget (1.9.0)") }
+
+    it { expect { update }.to raise_error(FormulaUpdater::Error, /not locked for widget 2\.0\.0/) }
+  end
+
+  context "when the lockfile has no checksum for a gem" do
+    let(:lockfile) { super().sub(/^.*beta .*sha256.*\n/, "") }
+
+    it "refuses and leaves the formula alone" do
+      expect { update }.to raise_error(FormulaUpdater::Error, /beta 3\.0\.0: Gemfile\.lock has no checksum/)
+      expect(path.read).to eq(before)
+    end
   end
 
   context "with a dry run" do

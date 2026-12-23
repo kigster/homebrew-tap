@@ -120,7 +120,8 @@ and stating it twice is something `brew audit` objects to.
 
 **Every change.** Pull requests and pushes to `main` run `brew test-bot`:
 `brew style`, `readall` and `audit` over the whole tap, and on a pull request
-an install and `brew test` of each changed formula on macOS and Linux.
+an install and `brew test` of each changed formula on macOS and Linux. The
+specs of `bin/update-formula` run as well.
 
 ## License
 

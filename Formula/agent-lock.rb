@@ -1,7 +1,7 @@
 # typed: false
 # frozen_string_literal: true
 
-# bin/update-formula writes the url, the sha256 and the resources; the rest is by hand.
+# bin/update-formula rewrites the url, the sha256 and the resources; the rest is by hand.
 class AgentLock < Formula
   desc "Advisory locks for the coding agents that share one checkout"
   homepage "https://github.com/kigster/agent-lock"

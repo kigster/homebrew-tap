@@ -42,7 +42,8 @@ module FormulaUpdater
     def checked_pin(name, version)
       pin = ruby_gems.pin(name, version)
       locked = lockfile.checksum(name, version)
-      return pin if locked.nil? || locked == pin.sha256
+      raise Error, "#{name} #{version}: Gemfile.lock has no checksum (bundle lock --add-checksums)" if locked.nil?
+      return pin if locked == pin.sha256
 
       raise Error, "#{name} #{version}: RubyGems and Gemfile.lock have different checksums"
     end
