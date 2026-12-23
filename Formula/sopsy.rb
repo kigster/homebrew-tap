@@ -8,12 +8,11 @@ class Sopsy < Formula
   license "MIT"
 
   depends_on "age"
+  depends_on "age-plugin-yubikey"
   depends_on "sops"
   depends_on "ykman"
 
   on_macos do
-    depends_on "age-plugin-yubikey"
-
     # age-plugin-se needs macOS 26 (Tahoe); older macOS goes without
     # Secure Enclave keys.
     on_tahoe :or_newer do
@@ -31,6 +30,8 @@ class Sopsy < Formula
   end
 
   on_linux do
+    # Not age-plugin-se: sopsy 2.3.0 takes the plugin on PATH for a Secure
+    # Enclave, and would pick that store by default.
     on_arm do
       url "https://github.com/kigster/sopsy/releases/download/v2.3.0/sopsy-aarch64-unknown-linux-gnu.tar.gz"
       sha256 "c5fc6098e126e038a56f14fe2ee340e5edd11a80bb8cebdec525ba7402c1d4d6"
