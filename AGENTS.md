@@ -50,3 +50,4 @@ The tap is public: a change to `main` reaches every `brew upgrade`.
 - **Binary formulae** (`sopsy`, `svg2og`) move on their own. When a `v*` tag is pushed, the project's release workflow dispatches this tap's updater. The owner decides by tagging, so never push a tag the owner does not want on Homebrew while the project holds `TAP_DISPATCH_TOKEN`.
 - **Gem formulae** (`agent-lock`, `llm-evals`) move only to the version the owner names, and only when they say so. A RubyGems publish does not by itself mean the tap should follow.
 - Run an updater workflow by hand only with the owner's yes for that formula and version.
+- **Never yank a gem version that has been on `main` here.** The formula downloads that exact `.gem`, so a yank breaks `brew install` at once. If a version is bad, publish a fixed one, move the formula to it, and leave the old one up.
