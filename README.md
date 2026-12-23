@@ -41,8 +41,7 @@ Enclave keys are unavailable; YubiKey, Keychain and portable keys work.
 
 ### svg2og
 
-Installs a prebuilt binary, for Apple Silicon and Intel Macs. macOS only, like
-OmniGraffle itself.
+Installs a prebuilt binary, for Apple Silicon and Intel Macs. macOS only.
 
 ### agent-lock
 
@@ -75,8 +74,9 @@ against Homebrew's own Ruby (the gem needs 4.0 or newer), with bash and zsh
 completion for `dota`.
 
 Every runtime dependency in `dot-agent.gemspec`, and theirs, is pinned as a
-resource, at the versions in that release's `Gemfile.lock`. As with llm-evals,
-a release that changes a dependency means regenerating that list as well.
+resource, at the versions in that release's `Gemfile.lock`. `bin/update-formula`
+moves only the gem itself, so every release means checking that list against
+the new lockfile.
 
 `dota install` runs the installers your profile lists, `gem install` among
 them. They see your own gem environment, not the formula's, so those gems go

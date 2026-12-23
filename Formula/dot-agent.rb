@@ -5,8 +5,8 @@
 class DotAgent < Formula
   desc "Build your coding agents, skills and plugins from your private profile repo"
   homepage "https://dota.gent"
-  url "https://rubygems.org/downloads/dot-agent-1.1.0.gem"
-  sha256 "6fbb470fc1d2b63845df8bd1eb6a516c41005ebccca08fda96557f5621f9c548"
+  url "https://rubygems.org/downloads/dot-agent-1.1.1.gem"
+  sha256 "c67952e380ea4526f4fa414aa84a47232830657c91819a6a94dd093a2f07cc64"
   license "MIT"
 
   # Ruby 4: the gem needs 4.0 or newer, which `gem install` enforces, and
@@ -201,8 +201,8 @@ class DotAgent < Formula
   end
 
   resource "rexml" do
-    url "https://rubygems.org/downloads/rexml-3.5.1.gem"
-    sha256 "4403168ff667e7506ed1f325a5ac4da95ba674fd340c578635337ef84571c4fc"
+    url "https://rubygems.org/downloads/rexml-3.5.2.gem"
+    sha256 "29fd9a1f0562a45eb9c4244d814731bac8371e587d22bf4a10ba472222640d0a"
   end
 
   resource "rouge" do
@@ -324,7 +324,7 @@ class DotAgent < Formula
     # into this keg. The gem path is set inside the process instead.
     %w[dota pr-review-labels].each do |program|
       (bin/program).write <<~RUBY
-        #!#{Formula["ruby"].opt_bin}/ruby
+        #!#{formula_opt_bin("ruby")}/ruby
         # frozen_string_literal: true
 
         Gem.paths = { "GEM_HOME" => "#{libexec}", "GEM_PATH" => "#{libexec}" }
@@ -341,21 +341,27 @@ class DotAgent < Formula
     assert_match "complete -F _dota_completions dota", shell_output("#{bin}/dota completion bash")
     assert_match "verdict approved", shell_output("#{bin}/pr-review-labels --help")
 
+    # The document gems load only here.
+    system bin/"dota", "concept", "explain", "--pdf", "--output", testpath/"dota.pdf"
+    assert_equal "%PDF", (testpath/"dota.pdf").binread(4)
+
     # An installer sees the user's gem environment, not this keg's.
-    ENV.delete("GEM_HOME")
-    (testpath/"profile/config").mkpath
-    (testpath/"profile/.dot-agent.yml").write <<~YAML
+    profile = testpath/"profile"
+    (profile/"config").mkpath
+    (profile/".dot-agent.yml").write <<~YAML
       schema_version: 1
       type: personal-profile
     YAML
-    (testpath/"profile/config/configuration.yml").write <<~YAML
+    (profile/"config/configuration.yml").write <<~YAML
       agents:
         - name: probe
-          exists: test -f #{testpath}/gem-home
-          installer: echo "GEM_HOME=[$GEM_HOME]" > #{testpath}/gem-home
+          exists: test -f #{testpath}/gem-env
+          installer: echo "$GEM_HOME $GEM_PATH" > #{testpath}/gem-env
     YAML
-    system bin/"dota", "config", "validate", "--profile", testpath/"profile"
-    system bin/"dota", "agents", "install", "--profile", testpath/"profile"
-    assert_equal "GEM_HOME=[]\n", (testpath/"gem-home").read
+    system bin/"dota", "config", "validate", "--profile", profile
+    with_env(GEM_HOME: "/user/home", GEM_PATH: "/user/path") do
+      system bin/"dota", "agents", "install", "--profile", profile
+    end
+    assert_equal "/user/home /user/path\n", (testpath/"gem-env").read
   end
 end
