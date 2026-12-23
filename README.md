@@ -69,8 +69,7 @@ and zsh completion for `evals`.
 
 Every runtime dependency in `llm-evals.gemspec`, and theirs, is pinned as a
 resource. None of the gems the repository's Gemfile adds for development and
-tests are included. `bin/update-formula` moves only the gem itself, so a
-release that changes a dependency means regenerating that list as well.
+tests are included.
 
 ### dot-agent
 
@@ -85,9 +84,7 @@ Homebrew. On Linux, opening the PDF or the diagram page needs `xdg-open`, from
 your distribution's `xdg-utils`.
 
 Every runtime dependency in `dot-agent.gemspec`, and theirs, is pinned as a
-resource, at the versions in that release's `Gemfile.lock`. `bin/update-formula`
-moves only the gem itself, so every release means checking that list against
-the new lockfile.
+resource, at the versions in that release's `Gemfile.lock`.
 
 `dota install` runs the installers your profile lists, `gem install` among
 them. They see your own gem environment, not the formula's, so those gems go
@@ -102,14 +99,17 @@ formula to `main` only after `brew style`, `brew audit --strict --online`,
 `brew install` and `brew test` pass on it, on every platform it supports.
 
 **The gems.** A gem has no release assets to watch, so `bin/update-formula`
-does the same job in one command, reading the checksum from the RubyGems API
-rather than downloading and hashing the file:
+does the same job in one command. It moves the gem, and rebuilds the pinned
+dependencies from the `Gemfile.lock` at the release's `v<version>` tag, with the
+checksums RubyGems publishes. It stops, and writes nothing, when a checksum
+differs from the locked one.
 
 ```bash
-gem push pkg/agent-lock-0.2.0.gem      # in the gem's repository
-bin/update-formula agent-lock 0.2.0    # here
-git commit -am "agent-lock 0.2.0" \
-  -m "Release notes: https://github.com/kigster/agent-lock/releases/tag/v0.2.0"
+gem push pkg/agent-lock-3.1.0.gem      # in the gem's repository, tag pushed too
+bin/update-formula -n agent-lock 3.1.0 # here: say what would change
+bin/update-formula agent-lock 3.1.0
+git commit -am "agent-lock 3.1.0" \
+  -m "Release notes: https://github.com/kigster/agent-lock/releases/tag/v3.1.0"
 ```
 
 Every formula update commit links the release notes this way; the two

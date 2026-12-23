@@ -3,46 +3,45 @@
 
 # Point a gem-backed formula at a version on RubyGems.
 #
-#   bin/update-formula agent-lock 0.1.0
+#   bin/update-formula agent-lock 3.0.0
+#   bin/update-formula -n agent-lock 3.0.0   # say what would change, write nothing
 #
-# Reads the released gem's checksum from the RubyGems API rather than
-# downloading and hashing it, so this is one call and cannot disagree with what
-# `gem install` would verify. Rewrites the formula's `url` and `sha256` in
-# place and leaves everything else alone. There is no `version` line to
-# rewrite: Homebrew reads the version from the gem's URL.
+# Moves the gem's `url` and `sha256`, and rebuilds the `resource` blocks from
+# the Gemfile.lock at the release's tag, with the checksums RubyGems publishes.
+# There is no `version` line to rewrite: Homebrew reads it from the gem's URL.
 #
-# The two Rust formulae here are refreshed by GitHub Actions when a release
-# publishes its binaries. A gem has no such assets, so this is the equivalent:
-# run it once after `gem push`, commit, done.
+# GitHub Actions refreshes the two formulae built from release binaries, sopsy
+# and svg2og. A gem has no such assets, so this is the equivalent: run it after
+# `gem push`, then commit.
 #
 # © 2026 Konstantin Gredeskoul
 
-require "json"
-require "net/http"
-require "uri"
+require "optparse"
+require_relative "../lib/formula_updater"
+
+dry_run = false
+options = OptionParser.new do |parser|
+  parser.banner = "Usage: update-formula [-n] <gem-name> <version>"
+  parser.on("-n", "--dry-run", "Say what would change, write nothing") { dry_run = true }
+end
+
+begin
+  options.parse!
+rescue OptionParser::ParseError => e
+  abort "#{e.message}\n#{options}"
+end
+abort options.to_s if ARGV.size != 2
 
 name, version = ARGV
-abort "usage: #{File.basename($PROGRAM_NAME)} <gem-name> <version>" if name.nil? || version.nil?
+begin
+  result = FormulaUpdater.update(name:, version: version.delete_prefix("v"), dry_run:,
+                                 formulae: Pathname(__dir__).parent/"Formula")
+rescue FormulaUpdater::Error => e
+  abort "update-formula: #{e.message}"
+end
+abort "nothing changed; #{name} is already at #{result.release.version}" unless result.changed?
 
-formula = File.expand_path("../Formula/#{name}.rb", __dir__)
-abort "no formula at #{formula}" unless File.file?(formula)
-
-uri = URI("https://rubygems.org/api/v2/rubygems/#{name}/versions/#{version}.json")
-response = Net::HTTP.get_response(uri)
-abort "rubygems.org said #{response.code} for #{name} #{version}" unless response.is_a?(Net::HTTPSuccess)
-
-sha256 = JSON.parse(response.body).fetch("sha")
-abort "no checksum in the response for #{name} #{version}" if sha256.to_s.empty?
-
-source = File.read(formula)
-gem_url_pattern = %r{url "https://rubygems\.org/downloads/#{Regexp.escape(name)}-[^"]+\.gem"}
-gem_url = %Q(url "https://rubygems.org/downloads/#{name}-#{version}.gem")
-updated = source.sub(gem_url_pattern, gem_url)
-                .sub(/^  sha256 "[0-9a-f]{64}"$/, %Q(  sha256 "#{sha256}"))
-
-abort "nothing changed; is #{name} #{version} already what the formula says?" if updated == source
-
-File.write(formula, updated)
-puts "#{name} #{version}"
-puts "  sha256 #{sha256}"
-puts "  #{formula.sub("#{Dir.home}/", "~/")}"
+note = dry_run ? " (dry run, nothing written)" : ""
+puts "#{name} #{result.release.version}#{note}"
+puts "  sha256 #{result.release.sha256}"
+puts(result.changes.map { |change| "  #{change}" })
