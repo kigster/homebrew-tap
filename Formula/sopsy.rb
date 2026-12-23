@@ -30,10 +30,8 @@ class Sopsy < Formula
   end
 
   on_linux do
-    # No Secure Enclave here, but sops needs the plugin to encrypt to a
-    # teammate's Secure Enclave key.
-    depends_on "age-plugin-se"
-
+    # Not age-plugin-se: sopsy 2.3.0 takes the plugin on PATH for a Secure
+    # Enclave, and would pick that store by default.
     on_arm do
       url "https://github.com/kigster/sopsy/releases/download/v2.3.0/sopsy-aarch64-unknown-linux-gnu.tar.gz"
       sha256 "c5fc6098e126e038a56f14fe2ee340e5edd11a80bb8cebdec525ba7402c1d4d6"
