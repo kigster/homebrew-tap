@@ -8,6 +8,7 @@ Homebrew formulae for Konstantin's tools.
 | [svg2og](https://github.com/kigster/svg2og) | Convert Mermaid SVG exports for clean import into OmniGraffle | Prebuilt binary |
 | [agent-lock](https://github.com/kigster/agent-lock) | Advisory locks for the coding agents that share one checkout | Ruby gem |
 | [llm-evals](https://github.com/kigster/llm-evals) | Run evaluation suites against LLMs, then score and compare the results | Ruby gem |
+| [dot-agent](https://github.com/kigster/dot-agent) | Build a machine's coding agents, skills and plugins from your private profile repo | Ruby gem |
 
 ## Install
 
@@ -18,6 +19,7 @@ brew install sopsy
 brew install svg2og
 brew install agent-lock
 brew install llm-evals
+brew install dot-agent
 ```
 
 Or without tapping first:
@@ -36,6 +38,10 @@ afterward.
 
 On macOS older than 26 (Tahoe), `age-plugin-se` is not installed and Secure
 Enclave keys are unavailable; YubiKey, Keychain and portable keys work.
+
+### svg2og
+
+Installs a prebuilt binary, for Apple Silicon and Intel Macs. macOS only.
 
 ### agent-lock
 
@@ -60,6 +66,27 @@ Every runtime dependency in `llm-evals.gemspec`, and theirs, is pinned as a
 resource. None of the gems the repository's Gemfile adds for development and
 tests are included. `bin/update-formula` moves only the gem itself, so a
 release that changes a dependency means regenerating that list as well.
+
+### dot-agent
+
+Installs the gem and both of its executables, `dota` and `pr-review-labels`,
+against Homebrew's own Ruby (the gem needs 4.0 or newer), with bash and zsh
+completion for `dota`.
+
+It also installs `gh`, which `dota` runs, and `bash`, `jq` and `just`, which the
+skills it ships use. Leave any of the last three out with, for example,
+`brew install dot-agent --without-just`. `dota` runs `git` too, which comes with
+Homebrew. On Linux, opening the PDF or the diagram page needs `xdg-open`, from
+your distribution's `xdg-utils`.
+
+Every runtime dependency in `dot-agent.gemspec`, and theirs, is pinned as a
+resource, at the versions in that release's `Gemfile.lock`. `bin/update-formula`
+moves only the gem itself, so every release means checking that list against
+the new lockfile.
+
+`dota install` runs the installers your profile lists, `gem install` among
+them. They see your own gem environment, not the formula's, so those gems go
+where your shell's `gem` puts them.
 
 ## How formulae stay up to date
 
