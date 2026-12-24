@@ -20,12 +20,12 @@ class Sopsy < Formula
     end
 
     on_arm do
-      url "https://github.com/kigster/sopsy/releases/download/v2.4.0/sopsy-aarch64-apple-darwin.tar.gz"
-      sha256 "3c16579d9ec239ea2d83b6f4b7f91ea1ac803ab59db9d147094f611ab09ae1f4"
+      url "https://github.com/kigster/sopsy/releases/download/v2.4.1/sopsy-aarch64-apple-darwin.tar.gz"
+      sha256 "1ed26bc3646c3b1f4ba926fe61a1fd4bfe06c62fa783e5c123537b602278aace"
     end
     on_intel do
-      url "https://github.com/kigster/sopsy/releases/download/v2.4.0/sopsy-x86_64-apple-darwin.tar.gz"
-      sha256 "96d27328684387a399b840d1e6166ff7d1d7b407a1da52dae81f92ff75e963c4"
+      url "https://github.com/kigster/sopsy/releases/download/v2.4.1/sopsy-x86_64-apple-darwin.tar.gz"
+      sha256 "d6361f9afeb229f2201e8162ae6284ebb8f8ec992860aab0b1f9dc89820efe2f"
     end
   end
 
@@ -35,12 +35,12 @@ class Sopsy < Formula
     depends_on "age-plugin-se"
 
     on_arm do
-      url "https://github.com/kigster/sopsy/releases/download/v2.4.0/sopsy-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "f748124a20ed3994609f57fdfb747dfc2f80ea6a37ef95097921f8e4824d10dd"
+      url "https://github.com/kigster/sopsy/releases/download/v2.4.1/sopsy-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "c2b7e52052997d928bd789f434c3c9c3acfbc44b065df2285c3bb71374ce2b86"
     end
     on_intel do
-      url "https://github.com/kigster/sopsy/releases/download/v2.4.0/sopsy-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "5060a7f69281a28f745e30d2b99dc2996a84afd995109897d3c5e076762363ae"
+      url "https://github.com/kigster/sopsy/releases/download/v2.4.1/sopsy-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "d4d530a7cea2f9b0b5ff59731a00d5cbcd78c633a1d70e2b0a5ac6a05d44c3fa"
     end
   end
 
