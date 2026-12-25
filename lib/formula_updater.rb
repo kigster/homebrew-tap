@@ -17,6 +17,13 @@ require_relative "formula_updater/ruby_gems"
 #
 # {.update} is the facade; the classes are internal to it.
 module FormulaUpdater
+  # Gems a formula installs that its gem does not depend on, by formula. Their
+  # versions come from the release's `Gemfile.lock` like any other.
+  #
+  # dot-agent installs rugged itself on first use, which in a keg would be lost
+  # on every upgrade, so the formula builds it.
+  EXTRA_GEMS = { "dot-agent" => ["rugged"] }.freeze
+
   # What an update did, for the command to print.
   Result = Data.define(:release, :changes, :changed) do
     alias_method :changed?, :changed
@@ -29,14 +36,15 @@ module FormulaUpdater
   # @param formulae [Pathname] the directory that holds the formulae
   # @param dry_run [Boolean] work everything out, but write nothing
   # @param fetcher [#get] what downloads a URL
+  # @param extra_gems [Hash{String => Array<String>}] as {EXTRA_GEMS}
   # @return [Result]
   # @raise [Error] when the release, its lockfile or the formula does not add up
-  def self.update(name:, version:, formulae:, dry_run: false, fetcher: Fetcher.new)
+  def self.update(name:, version:, formulae:, dry_run: false, fetcher: Fetcher.new, extra_gems: EXTRA_GEMS)
     formula = FormulaFile.read(formulae/"#{name}.rb")
     ruby_gems = RubyGems.new(fetcher)
     release = ruby_gems.pin(name, version)
     lockfile = Lockfile.for_release(name, version, fetcher:)
-    pins = Pinner.new(ruby_gems:, lockfile:).pins(ruby_gems.runtime_dependencies(name, version))
+    pins = Pinner.new(ruby_gems:, lockfile:).pins(ruby_gems.runtime_dependencies(name, version) | extra_gems.fetch(name, []))
 
     updated = formula.with(release:, pins:)
     updated.write unless dry_run
