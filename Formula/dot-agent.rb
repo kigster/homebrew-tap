@@ -373,7 +373,8 @@ class DotAgent < Formula
 
     # rugged was built, so dota has no reason to install it.
     system formula_opt_bin("ruby")/"ruby", "-e",
-           "Gem.paths = { 'GEM_HOME' => '#{libexec}', 'GEM_PATH' => '#{libexec}' }; gem 'rugged', '~> 1.9'; require 'rugged'"
+           "Gem.paths = { 'GEM_HOME' => '#{libexec}', 'GEM_PATH' => '#{libexec}' }; " \
+           "gem 'rugged', '~> 1.9'; require 'rugged'"
 
     # The document gems load only here.
     system bin/"dota", "concept", "explain", "--pdf", "--output", testpath/"dota.pdf"
