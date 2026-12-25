@@ -55,6 +55,24 @@ RSpec.describe FormulaUpdater do
     )
   end
 
+  context "with a gem the formula adds" do
+    subject(:update) do
+      extra_gems = { "widget" => ["extra"] }
+      described_class.update(name: "widget", version: "2.0.0", formulae:, fetcher:, extra_gems:)
+    end
+
+    let(:lockfile) do
+      locked = super().sub("    rspec (3.13.2)\n", "    extra (1.0.0)\n    rspec (3.13.2)\n")
+      "#{locked}  extra (1.0.0) sha256=#{sha(7)}\n"
+    end
+    let(:pages) { super().merge(gem_page("extra", "1.0.0", sha(7))) }
+
+    it "pins it beside the dependencies" do
+      update
+      expect(path.read).to include(resource("extra", "1.0.0", sha(7)))
+    end
+  end
+
   it "leaves development gems out" do
     update
     expect(path.read).not_to include("rspec")

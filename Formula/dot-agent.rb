@@ -5,11 +5,15 @@
 class DotAgent < Formula
   desc "Build your coding agents, skills and plugins from your private profile repo"
   homepage "https://dota.gent"
-  url "https://rubygems.org/downloads/dot-agent-1.1.1.gem"
-  sha256 "c67952e380ea4526f4fa414aa84a47232830657c91819a6a94dd093a2f07cc64"
+  url "https://rubygems.org/downloads/dot-agent-1.2.0.gem"
+  sha256 "857f63632790d20169624c3c5b24d0310bf6f1cc60ed0da0dd42fbc6f1ea2d36"
   license "MIT"
 
   # git is left out: Homebrew always has it, and `brew audit --new` rejects it.
+  # rugged, which makes dota read repositories without starting git each time,
+  # is compiled with these.
+  depends_on "cmake" => :build
+  depends_on "pkgconf" => :build
   depends_on "gh"
   # Ruby 4: the gem needs 4.0 or newer, which `gem install` enforces, and
   # `ruby` is 4.x. Not the alias `ruby@4`, which `brew linkage --test` rejects.
@@ -24,8 +28,14 @@ class DotAgent < Formula
   uses_from_macos "curl"
   uses_from_macos "less"
 
-  # The runtime dependencies of dot-agent.gemspec, and theirs, pinned to the
-  # versions in the Gemfile.lock of the release.
+  # rugged links these; macOS has its own.
+  on_linux do
+    depends_on "openssl@4"
+    depends_on "zlib-ng-compat"
+  end
+
+  # The runtime dependencies of dot-agent.gemspec, and theirs, and rugged, pinned
+  # to the versions in the Gemfile.lock of the release.
   resource "addressable" do
     url "https://rubygems.org/downloads/addressable-2.10.0.gem"
     sha256 "5e13b9c001adf01dd65ad6e0d2a91d2bc07885c0ff2b83f48cbcd95e08d9de62"
@@ -221,6 +231,11 @@ class DotAgent < Formula
     sha256 "dba5896715c0325c362e895460a6d350803dbf6427454f49a47500f3193ea739"
   end
 
+  resource "rugged" do
+    url "https://rubygems.org/downloads/rugged-1.9.8.gem"
+    sha256 "35cc71d1d93cef0e58fd49557ab592c8e0d9b33b835e589165a5fc5ea3654a4d"
+  end
+
   resource "semantic_logger" do
     url "https://rubygems.org/downloads/semantic_logger-5.4.0.gem"
     sha256 "93039395bee1b7c39fccaf0290084a4293cb1fea174ca0b41c5c2cc3d0af1a29"
@@ -330,6 +345,10 @@ class DotAgent < Formula
 
     system "gem", "install", cached_download, "--no-document", "--ignore-dependencies"
 
+    # What rugged was built in names Homebrew's compiler shims; only the
+    # compiled library it left in the gem is needed.
+    rm_r libexec.glob("gems/rugged-*/vendor/libgit2/build")
+
     # Not write_env_script: `dota install` runs the installers a profile lists,
     # `gem install` among them, and an exported GEM_HOME would send those gems
     # into this keg. The gem path is set inside the process instead.
@@ -351,6 +370,11 @@ class DotAgent < Formula
     assert_match version.to_s, shell_output("#{bin}/dota version")
     assert_match "complete -F _dota_completions dota", shell_output("#{bin}/dota completion bash")
     assert_match "verdict approved", shell_output("#{bin}/pr-review-labels --help")
+
+    # rugged was built, so dota has no reason to install it.
+    system formula_opt_bin("ruby")/"ruby", "-e",
+           "Gem.paths = { 'GEM_HOME' => '#{libexec}', 'GEM_PATH' => '#{libexec}' }; " \
+           "gem 'rugged', '~> 1.9'; require 'rugged'"
 
     # The document gems load only here.
     system bin/"dota", "concept", "explain", "--pdf", "--output", testpath/"dota.pdf"
