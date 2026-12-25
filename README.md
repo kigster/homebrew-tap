@@ -84,7 +84,9 @@ Homebrew. On Linux, opening the PDF or the diagram page needs `xdg-open`, from
 your distribution's `xdg-utils`.
 
 Every runtime dependency in `dot-agent.gemspec`, and theirs, is pinned as a
-resource, at the versions in that release's `Gemfile.lock`.
+resource, at the versions in that release's `Gemfile.lock`. So is `rugged`,
+which `dota` would otherwise install on first use; it is compiled with `cmake`
+and `pkgconf`, which are build dependencies.
 
 `dota install` runs the installers your profile lists, `gem install` among
 them. They see your own gem environment, not the formula's, so those gems go
