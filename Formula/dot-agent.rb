@@ -28,6 +28,12 @@ class DotAgent < Formula
   uses_from_macos "curl"
   uses_from_macos "less"
 
+  # rugged links these; macOS has its own.
+  on_linux do
+    depends_on "openssl@4"
+    depends_on "zlib-ng-compat"
+  end
+
   # The runtime dependencies of dot-agent.gemspec, and theirs, and rugged, pinned
   # to the versions in the Gemfile.lock of the release.
   resource "addressable" do
@@ -367,7 +373,7 @@ class DotAgent < Formula
 
     # rugged was built, so dota has no reason to install it.
     system formula_opt_bin("ruby")/"ruby", "-e",
-           "Gem.paths = { 'GEM_HOME' => '#{libexec}', 'GEM_PATH' => '#{libexec}' }; require 'rugged'"
+           "Gem.paths = { 'GEM_HOME' => '#{libexec}', 'GEM_PATH' => '#{libexec}' }; gem 'rugged', '~> 1.9'; require 'rugged'"
 
     # The document gems load only here.
     system bin/"dota", "concept", "explain", "--pdf", "--output", testpath/"dota.pdf"
