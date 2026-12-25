@@ -339,6 +339,10 @@ class DotAgent < Formula
 
     system "gem", "install", cached_download, "--no-document", "--ignore-dependencies"
 
+    # What rugged was built in names Homebrew's compiler shims; only the
+    # compiled library it left in the gem is needed.
+    rm_r libexec.glob("gems/rugged-*/vendor/libgit2/build")
+
     # Not write_env_script: `dota install` runs the installers a profile lists,
     # `gem install` among them, and an exported GEM_HOME would send those gems
     # into this keg. The gem path is set inside the process instead.
