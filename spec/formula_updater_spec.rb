@@ -57,11 +57,13 @@ RSpec.describe FormulaUpdater do
 
   context "with a gem the formula adds" do
     subject(:update) do
-      described_class.update(name: "widget", version: "2.0.0", formulae:, fetcher:, extra_gems: { "widget" => ["extra"] })
+      extra_gems = { "widget" => ["extra"] }
+      described_class.update(name: "widget", version: "2.0.0", formulae:, fetcher:, extra_gems:)
     end
 
     let(:lockfile) do
-      super().sub("    rspec (3.13.2)\n", "    extra (1.0.0)\n    rspec (3.13.2)\n") + "  extra (1.0.0) sha256=#{sha(7)}\n"
+      locked = super().sub("    rspec (3.13.2)\n", "    extra (1.0.0)\n    rspec (3.13.2)\n")
+      "#{locked}  extra (1.0.0) sha256=#{sha(7)}\n"
     end
     let(:pages) { super().merge(gem_page("extra", "1.0.0", sha(7))) }
 

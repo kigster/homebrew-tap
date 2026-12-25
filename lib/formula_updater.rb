@@ -44,7 +44,8 @@ module FormulaUpdater
     ruby_gems = RubyGems.new(fetcher)
     release = ruby_gems.pin(name, version)
     lockfile = Lockfile.for_release(name, version, fetcher:)
-    pins = Pinner.new(ruby_gems:, lockfile:).pins(ruby_gems.runtime_dependencies(name, version) | extra_gems.fetch(name, []))
+    roots = ruby_gems.runtime_dependencies(name, version) | extra_gems.fetch(name, [])
+    pins = Pinner.new(ruby_gems:, lockfile:).pins(roots)
 
     updated = formula.with(release:, pins:)
     updated.write unless dry_run
